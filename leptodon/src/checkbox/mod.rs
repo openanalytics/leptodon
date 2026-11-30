@@ -60,6 +60,9 @@ pub fn Checkbox(
     /// Stops label click handling and FormInputContext control.
     #[prop(optional)]
     controlled: bool,
+    /// Stops click events from bubbling up to parent elements.
+    #[prop(optional)]
+    stop_propagation: bool,
     /// Label goes here.
     children: Children,
 ) -> impl IntoView {
@@ -95,6 +98,9 @@ pub fn Checkbox(
         <div class=class_list!["relative inline-flex items-center cursor-pointer", class]
             on:click={
                 move |ev| {
+                    if stop_propagation {
+                        ev.stop_propagation();
+                    }
                     if controlled {
                         ev.prevent_default();
                     }
