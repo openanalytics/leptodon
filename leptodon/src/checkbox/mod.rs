@@ -16,14 +16,18 @@
 // You should have received a copy of the Apache License along with this program.
 // If not, see <http://www.apache.org/licenses/>
 use leptodon_proc_macros::generate_docs;
-use leptos::prelude::BindAttribute;
+use leptos::html::Input;
 use leptos::prelude::Children;
 use leptos::prelude::ClassAttribute;
 use leptos::prelude::ElementChild;
 use leptos::prelude::Get;
 use leptos::prelude::GlobalAttributes;
+use leptos::prelude::NodeRef;
+use leptos::prelude::NodeRefAttribute;
 use leptos::prelude::OnAttribute;
+use leptos::prelude::PropAttribute;
 use leptos::prelude::RwSignal;
+use leptos::prelude::Set;
 use leptos::prelude::use_context;
 use leptos::{
     IntoView, component,
@@ -57,7 +61,9 @@ pub fn Checkbox(
     /// Whether or not this element is unreachable by tabbing.
     #[prop(optional, into)]
     disable_tab: bool,
-    /// Stops label click handling and FormInputContext control.
+    /// Makes the checkbox fully controlled by the outside.
+    // Which means that the checkbox never writes to `checked`.
+    // And nothing inside the checkbox (like label) will toggle the checkbox.
     #[prop(optional)]
     controlled: bool,
     /// Stops click events from bubbling up to parent elements.
@@ -93,31 +99,47 @@ pub fn Checkbox(
     let fallback = shared_id();
     let label_id = take_provided_label_id();
     let id: Signal<String> = resolved_label_id(id, label_id, "checkbox", fallback.clone());
+    let input_ref = NodeRef::<Input>::new();
 
     view! {
-        <div class=class_list!["relative inline-flex items-center cursor-pointer", class]
-            on:click={
-                move |ev| {
+        <div class=class_list!["relative inline-flex items-center cursor-pointer", class]>
+            <input
+                node_ref=input_ref
+                id=move || id.get()
+                name=name.get()
+                type="checkbox"
+                class=CHECKBOX_CLASS
+                required=required
+                on:click = move |ev| {
+                    // Do NOT prevent the default here when controlled, on:change takes care of it in a more robust way.
                     if stop_propagation {
                         ev.stop_propagation();
                     }
+                }
+                // One-way bind, outside -> inside.
+                prop:checked=move || checked.get()
+                // Handled the inside -> outside path with extra checks.
+                on:change=move |_| {
+                    let Some(input) = input_ref.get() else {
+                        return;
+                    };
+                    if !controlled {
+                        checked.set(input.checked());
+                    } else {
+                        input.set_checked(checked.get());
+                    }
+                }
+                // Non integer values should make tabbing reset to the default behaviour.
+                tabindex=move || if disable_tab { "-1" } else { "auto" }
+            />
+            <label
+                for=move || id.get()
+                on:click=move |ev| {
                     if controlled {
                         ev.prevent_default();
                     }
                 }
-            }
-        >
-            <input
-                id=move || id.get()
-                name=name.get()
-                type="checkbox"
-                bind:checked=checked
-                class=CHECKBOX_CLASS
-                required=required
-                // Non integer values should make tabbing reset to the default behaviour.
-                tabindex=move || if disable_tab { "-1" } else { "auto" }
-            />
-            <label for=move || id.get()>
+            >
                 <PostfixLabelStyle required=required.get() children />
             </label>
         </div>
