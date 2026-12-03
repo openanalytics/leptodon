@@ -100,26 +100,26 @@ where
         },
         false,
     );
+
+    // We use `fields.get().len()` as a DOM mounted signal, it gets populated with node-refs in the For loop below.
+    // Needs to update on mount to ensure DOM<->signal sync after mounting ref 37678
     Effect::watch(
-        move || selected.get(),
-        move |new, old, _| {
-            if let Some(prev_input) = checked_input.get_untracked()
-                && Some(new) != old
-            {
-                prev_input.set_checked(false);
-                if let Some(new) = new {
-                    if let Some(input_ref) = fields.get_untracked().get(new)
-                        && let Some(input) = input_ref.get_untracked()
-                    {
-                        input.set_checked(true);
-                        checked_input.load(&input)
-                    }
-                } else {
-                    // unset
+        move || (selected.get(), fields.get().len()),
+        move |(new, _), _, _| {
+            let fields_snapshot = fields.get_untracked();
+            for (opt, node_ref) in fields_snapshot.iter() {
+                if let Some(input) = node_ref.get_untracked() {
+                    input.set_checked(new.as_ref() == Some(opt));
                 }
             }
+            if let Some(n) = new.as_ref()
+                && let Some(node_ref) = fields_snapshot.get(n)
+                && let Some(input) = node_ref.get_untracked()
+            {
+                checked_input.load(&input);
+            }
         },
-        false,
+        true,
     );
     view! {
         <div class=class_list!(class)>

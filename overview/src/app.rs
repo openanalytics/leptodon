@@ -124,6 +124,8 @@ pub fn App() -> impl IntoView {
                 <Route path=StaticSegment("/test_radio") view=crate::testcases::radio::TestRadio/>
                 <Route path=StaticSegment("/test_tag_picker") view=crate::testcases::tag_picker::TestTagPicker/>
                 <Route path=StaticSegment("/test_inputs") view=crate::testcases::inputs::TestInputs/>
+                <Route path=StaticSegment("/test_initial_values") view=crate::testcases::initial_values::TestInitialValues/>
+                <Route path=StaticSegment("/test_initial_values_entry") view=crate::testcases::initial_values::TestInitialValuesEntry/>
                 <Route path=StaticSegment("/test_info_label") view=crate::testcases::infolabel::TestInfoLabel/>
                 <Route path=StaticSegment("/test_tabs") view=crate::testcases::tabs::TestTabs/>
                 <Route path=StaticSegment("/test_toggle") view=crate::testcases::toggle::TestToggle/>

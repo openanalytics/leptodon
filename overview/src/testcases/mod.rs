@@ -22,6 +22,7 @@ pub mod copy_button;
 pub mod date_range_picker;
 pub mod dialog;
 pub mod infolabel;
+pub mod initial_values;
 pub mod inputs;
 pub mod modal;
 pub mod popover;

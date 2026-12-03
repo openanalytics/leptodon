@@ -497,8 +497,8 @@ where
 
     // On a successfull parsing or change of value this function formats the input field.
     Effect::watch(
-        move || value.get(),
-        move |value, _, _| {
+        move || (input_ref.get(), value.get()),
+        move |(input, value), _, _| {
             let Some(format) = format.as_ref() else {
                 debug_log!("No formatter to format {:?}", value);
                 return;
@@ -507,7 +507,7 @@ where
                 debug_log!("Prevented internal format");
                 return;
             }
-            if let Some(input) = input_ref.get_untracked() {
+            if let Some(input) = input {
                 input.set_value(format(value.clone()).as_str());
             };
         },

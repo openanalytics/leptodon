@@ -188,23 +188,23 @@ where
     );
     let node_ref = NodeRef::<leptos::html::Select>::new();
 
-    // Unset the selected elem when it is not part of the new [options]
+    // Re-updates when the node-ref is mounted.
+    // Ensures value-signal and DOM stay in sync. ref 37678.
     Effect::watch(
-        move || selected.get(),
-        move |new, old, _| {
-            if Some(new) != old
-                && let Some(select) = node_ref.get_untracked()
-            {
-                // Firefox does not want to select disabled values with the selected attribute.
-                // Workaround..
-                if let Some(new) = new {
-                    select.set_value(new.value().as_str());
-                } else {
-                    select.set_value("");
-                }
+        move || (node_ref.get(), selected.get()),
+        move |(select, new), _, _| {
+            let Some(select) = select else {
+                return;
+            };
+            // Firefox does not want to select disabled values with the selected attribute.
+            // Workaround..
+            if let Some(new) = new {
+                select.set_value(new.value().as_str());
+            } else {
+                select.set_value("");
             }
         },
-        false,
+        true,
     );
 
     let fallback = shared_id();
