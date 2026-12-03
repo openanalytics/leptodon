@@ -18,16 +18,21 @@
 use leptodon::button::Button;
 use leptodon::checkbox::Checkbox;
 use leptos::prelude::AddAnyAttr;
+use leptos::prelude::ClassAttribute;
 use leptos::prelude::CustomAttribute;
 use leptos::prelude::ElementChild;
 use leptos::prelude::Get;
+use leptos::prelude::OnAttribute;
 use leptos::prelude::Set;
+use leptos::prelude::StyleAttribute;
+use leptos::reactive::traits::Update;
 use leptos::{IntoView, component, prelude::RwSignal, view};
 use leptos_meta::Title;
 
 #[component]
 pub fn TestCheckbox() -> impl IntoView {
     let checked = RwSignal::new(true);
+    let padded_checked = RwSignal::new(true);
     view! {
         <Title text="Test Checkbox"/>
         <p data-testid="checkbox-disp">
@@ -40,6 +45,22 @@ pub fn TestCheckbox() -> impl IntoView {
         >
             Test Label
         </Checkbox>
+        <br/>
+        <p data-testid="padded-checkbox-disp">
+            {move || padded_checked.get().to_string()}
+        </p>
+        <div
+            data-testid="padded-checkbox-wrapper"
+            class="my-3 inline-block rounded bg-gray-100"
+            style:padding="24px"
+            on:click=move |_| {
+                padded_checked.update(|inner| *inner = !*inner);
+            }
+        >
+            <Checkbox checked=padded_checked controlled=true>
+                Padded Label
+            </Checkbox>
+        </div>
         <br/>
         <Button on_click=move |_| {
             checked.set(true);
