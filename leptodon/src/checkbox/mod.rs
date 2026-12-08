@@ -55,6 +55,9 @@ pub fn Checkbox(
     /// Checked state
     #[prop(optional)]
     checked: RwSignal<bool>,
+    /// See https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/indeterminate
+    #[prop(optional, into)]
+    indeterminate: MaybeProp<bool>,
     /// Required to be checked on for form submission.
     #[prop(optional)]
     required: bool,
@@ -118,6 +121,7 @@ pub fn Checkbox(
                 }
                 // One-way bind, outside -> inside.
                 prop:checked=move || checked.get()
+                prop:indeterminate=move || indeterminate.get()
                 // Handled the inside -> outside path with extra checks.
                 on:change=move |_| {
                     let Some(input) = input_ref.get() else {
