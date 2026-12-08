@@ -462,7 +462,7 @@ impl<T> IsOption for Option<T> {
 macro_rules! define_optional {
     ($T:ty, $name:ident) => {
         #[derive(Debug, Clone, PartialEq, Eq, Default)]
-        pub struct $name(Option<$T>);
+        pub struct $name(pub Option<$T>);
         impl From<$T> for $name {
             fn from(value: $T) -> Self {
                 Self(Some(value))
