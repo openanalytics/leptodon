@@ -19,6 +19,7 @@ use crate::button::{Button, ButtonAppearance, ButtonShape};
 use crate::class_list;
 use crate::icon::Icon;
 use crate::icon::icon_data::IconRef;
+use crate::link::Link;
 use crate::util::callback::BoxOneCallback;
 use leptodon_proc_macros::generate_docs;
 use leptos::either::Either;
@@ -83,7 +84,7 @@ pub fn DropdownButtonItem(
     #[prop(into)]
     on_click: BoxOneCallback<MouseEvent>,
 ) -> impl IntoView {
-    let auto_close = use_context::<AutoClose>().unwrap_or_default();
+    let auto_close: bool = use_context::<AutoClose>().unwrap_or_default();
     let set_visible = use_context::<SetVisibleCallback>();
 
     view! {
@@ -110,6 +111,50 @@ pub fn DropdownButtonItem(
                 }}
                 { label }
             </Button>
+        </li>
+    }
+}
+
+#[generate_docs]
+/// A link in a dropdown menu.
+#[component]
+pub fn DropdownLinkItem(
+    /// href
+    #[prop(into)]
+    href: Signal<String>,
+    /// Label for the dropdown item
+    #[prop(into)]
+    label: Signal<String>,
+    /// Extra classes appened to the item's default style
+    #[prop(optional, into)]
+    class: MaybeProp<String>,
+    /// Icon shown next to the label.
+    #[prop(optional, into)]
+    icon: MaybeProp<IconRef>,
+) -> impl IntoView {
+    let auto_close: bool = use_context::<AutoClose>().unwrap_or_default();
+    let set_visible = use_context::<SetVisibleCallback>();
+
+    view! {
+        <li>
+            <Link
+                href=move || href.get()
+                class=class_list![DROPDOWN_ITEM_STYLE, class]
+                on:click=move |_| {
+                    // Handle the closing of the dropdown
+                    if let Some(set_visible) = set_visible && auto_close {
+                        // close -> not visible
+                        *set_visible.write() = false;
+                    }
+                }
+            >
+                {if let Some(icon) = icon.get() {
+                    Either::Left(view! { <Icon icon=icon/> })
+                } else {
+                    Either::Right(())
+                }}
+                { label }
+            </Link>
         </li>
     }
 }
